@@ -146,6 +146,7 @@ fun KefsiNewsRoot(viewModel: NewsViewModel) {
 private fun HomeScreen(state: NewsUiState, vm: NewsViewModel, onStory: (Story) -> Unit, onSearch: () -> Unit, onCategory: (String) -> Unit, onSources: () -> Unit) {
     val lang = state.preferences.language
     val isAr = lang == "ar"
+    val topStories = state.stories.take(8)
     LaunchedEffect(Unit) { if (state.stories.isEmpty()) vm.refresh() }
     LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         item {
@@ -182,14 +183,13 @@ private fun HomeScreen(state: NewsUiState, vm: NewsViewModel, onStory: (Story) -
         if (state.stories.isEmpty()) {
             item { LoadingOrEmpty(isLoading = state.refreshing, onRefresh = vm::refresh, language = lang) }
         } else {
-            val top = remember(state.stories) { state.stories.take(8) }
             item {
                 SectionHeading(if (isAr) "واجهة الأخبار" else if (lang == "fr") "À la une" else "Top stories", if (isAr) "مختارة من مصادر متعددة" else "Selected from trusted feeds")
-                HeroStoryCard(top.first(), lang, onStory)
+                HeroStoryCard(topStories.first(), lang, onStory)
             }
-            if (top.size > 1) {
+            if (topStories.size > 1) {
                 item { SectionHeading(if (isAr) "أحدث العناوين" else "Latest headlines", if (isAr) "تابع المستجدات أولاً بأول" else "The stories shaping the day") }
-                items(top.drop(1), key = { it.id }, contentType = { "story" }) { story -> StoryRow(story, lang, onStory, onSave = { vm.toggleSaved(story) }) }
+                items(topStories.drop(1), key = { it.id }, contentType = { "story" }) { story -> StoryRow(story, lang, onStory, onSave = { vm.toggleSaved(story) }) }
             }
             item {
                 SectionHeading(if (isAr) "استكشف الأقسام" else "Explore sections", if (isAr) "اختر المجال الذي يهمك" else "Follow what matters to you")
