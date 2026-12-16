@@ -1,0 +1,5 @@
+KEFSI News Kotlin build fixes applied:
+- NewsRepository.fetchFeed now explicitly returns the response list.
+- tween import corrected to androidx.compose.animation.core.tween.
+- Removed invalid AutoMirrored Bookmark import; use filled Bookmark.
+- letterSpacing float values changed to TextUnit values using .sp.

@@ -51,7 +51,7 @@ class NewsRepository(context: Context) {
     private fun fetchFeed(feed: NewsFeed): List<Story> {
         val endpoint = "https://api.rss2json.com/v1/api.json?rss_url=" + java.net.URLEncoder.encode(feed.url, "UTF-8")
         val request = Request.Builder().url(endpoint).header("User-Agent", "KEFSI-News-Android/1.0").build()
-        client.newCall(request).execute().use { response ->
+        return client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) error("HTTP ${response.code}")
             val body = response.body?.string() ?: error("Empty response")
             val json = JSONObject(body)
