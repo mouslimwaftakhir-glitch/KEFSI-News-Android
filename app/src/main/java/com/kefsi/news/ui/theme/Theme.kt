@@ -10,62 +10,43 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// KEFSI News visual system: editorial ivory surfaces and a restrained emerald accent.
+// iOS 26-inspired visual language: soft system surfaces, layered glass and KEFSI emerald.
 private val Emerald = Color(0xFF16865B)
-private val EmeraldDeep = Color(0xFF106746)
-private val LightBackground = Color(0xFFF6F8F6)
+private val LightBackground = Color(0xFFF4F5F7)
 private val LightSurface = Color(0xFFFFFFFF)
-private val LightSurfaceVariant = Color(0xFFEAF1EC)
-private val LightInk = Color(0xFF17251D)
-private val LightMuted = Color(0xFF68776E)
-
-// The dark theme is deliberately charcoal/graphite, never pure black.
-private val DarkBackground = Color(0xFF252A27)
-private val DarkSurface = Color(0xFF2D332F)
-private val DarkSurfaceVariant = Color(0xFF39413B)
-private val DarkInk = Color(0xFFEAF0EB)
-private val DarkMuted = Color(0xFFB0BDB4)
-private val Mint = Color(0xFF78C99F)
+private val LightSurfaceVariant = Color(0xFFE9ECEF)
+private val LightInk = Color(0xFF17191C)
+private val LightMuted = Color(0xFF747B84)
+private val DarkBackground = Color(0xFF1C1C1E)
+private val DarkSurface = Color(0xFF28282B)
+private val DarkSurfaceVariant = Color(0xFF38383C)
+private val DarkInk = Color(0xFFF5F5F7)
+private val DarkMuted = Color(0xFFB0B0B8)
+private val Mint = Color(0xFF78D6A7)
 
 private val LightColors = lightColorScheme(
-    primary = Emerald,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFDCEFE3),
-    onPrimaryContainer = Color(0xFF123D29),
-    secondary = Color(0xFF47745C),
-    onSecondary = Color.White,
-    background = LightBackground,
-    surface = LightSurface,
-    surfaceVariant = LightSurfaceVariant,
-    onBackground = LightInk,
-    onSurface = LightInk,
-    onSurfaceVariant = LightMuted,
-    outline = Color(0xFFD9E3DC),
-    outlineVariant = Color(0xFFE8EEE9)
+    primary = Emerald, onPrimary = Color.White,
+    primaryContainer = Color(0xFFD9F1E4), onPrimaryContainer = Color(0xFF103D29),
+    secondary = Color(0xFF47745C), onSecondary = Color.White,
+    background = LightBackground, surface = LightSurface, surfaceVariant = LightSurfaceVariant,
+    onBackground = LightInk, onSurface = LightInk, onSurfaceVariant = LightMuted,
+    outline = Color(0xFFD9DDE2), outlineVariant = Color(0xFFE8EAED)
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Mint,
-    onPrimary = Color(0xFF123D29),
-    primaryContainer = Color(0xFF315C45),
-    onPrimaryContainer = Color(0xFFE0F4E7),
-    secondary = Color(0xFFA8D7BA),
-    onSecondary = Color(0xFF183B29),
-    background = DarkBackground,
-    surface = DarkSurface,
-    surfaceVariant = DarkSurfaceVariant,
-    onBackground = DarkInk,
-    onSurface = DarkInk,
-    onSurfaceVariant = DarkMuted,
-    outline = Color(0xFF4B5750),
-    outlineVariant = Color(0xFF3D4841)
+    primary = Mint, onPrimary = Color(0xFF103D29),
+    primaryContainer = Color(0xFF315C45), onPrimaryContainer = Color(0xFFE0F4E7),
+    secondary = Color(0xFFA8D7BA), onSecondary = Color(0xFF183B29),
+    background = DarkBackground, surface = DarkSurface, surfaceVariant = DarkSurfaceVariant,
+    onBackground = DarkInk, onSurface = DarkInk, onSurfaceVariant = DarkMuted,
+    outline = Color(0xFF505056), outlineVariant = Color(0xFF3B3B40)
 )
 
 private val KefsiTypography = Typography(
-    headlineLarge = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, lineHeight = 38.sp, letterSpacing = (-0.5).sp),
-    headlineMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 33.sp, letterSpacing = (-0.35).sp),
-    headlineSmall = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 30.sp),
-    titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 27.sp),
+    headlineLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 39.sp, letterSpacing = (-0.8).sp),
+    headlineMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 27.sp, lineHeight = 34.sp, letterSpacing = (-0.55).sp),
+    headlineSmall = TextStyle(fontWeight = FontWeight.Bold, fontSize = 23.sp, lineHeight = 30.sp, letterSpacing = (-0.3).sp),
+    titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 27.sp, letterSpacing = (-0.2).sp),
     titleMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 23.sp),
     bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 27.sp),
     bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 22.sp),
@@ -77,9 +58,5 @@ private val KefsiTypography = Typography(
 
 @Composable
 fun KefsiNewsTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = KefsiTypography,
-        content = content
-    )
+    MaterialTheme(colorScheme = if (darkTheme) DarkColors else LightColors, typography = KefsiTypography, content = content)
 }
