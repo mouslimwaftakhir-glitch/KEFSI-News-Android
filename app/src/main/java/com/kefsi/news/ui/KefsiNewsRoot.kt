@@ -80,27 +80,27 @@ fun KefsiNewsRoot(viewModel: NewsViewModel) {
             bottomBar = {
                 if (!route.startsWith("story/") && route != "search" && route != "sources") {
                     Surface(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)
-                            .shadow(8.dp, RoundedCornerShape(28.dp), clip = false)
-                            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.32f), RoundedCornerShape(28.dp)),
-                        shape = RoundedCornerShape(28.dp),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-                        tonalElevation = 2.dp
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
+                            .shadow(16.dp, RoundedCornerShape(30.dp), clip = false)
+                            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.42f), RoundedCornerShape(30.dp)),
+                        shape = RoundedCornerShape(26.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
+                        tonalElevation = 5.dp
                     ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 7.dp),
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 9.dp),
                             horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                             destinations.forEach { dest ->
                                 val selected = route == dest.route
                                 Column(
-                                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(23.dp))
-                                        .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.13f) else Color.Transparent)
+                                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(22.dp))
+                                        .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else Color.Transparent)
                                         .clickable {
                                             nav.navigate(dest.route) {
                                                 launchSingleTop = true
                                                 popUpTo("home") { saveState = true }
                                                 restoreState = true
                                             }
-                                        }.padding(vertical = 8.dp),
+                                        }.padding(vertical = 9.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(3.dp)
                                 ) {
@@ -167,9 +167,18 @@ private fun HomeScreen(state: NewsUiState, vm: NewsViewModel, onStory: (Story) -
             }
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(if (isAr) "صباح المعرفة." else if (lang == "fr") "L’actualité, clairement." else "Stay informed.", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-                Text(if (isAr) "أهم الأخبار من الجزائر والعالم، في مكان واحد." else if (lang == "fr") "Les nouvelles essentielles d’Algérie et du monde." else "The essential stories from Algeria and around the world.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f))
+                    .padding(horizontal = 21.dp, vertical = 23.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Text(if (isAr) "موجزك الإخباري" else if (lang == "fr") "Votre brief info" else "Your daily briefing",
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text(if (isAr) "ابقَ في قلب الحدث." else if (lang == "fr") "Au cœur de l’actualité." else "Stay ahead of the story.",
+                    style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                Text(if (isAr) "أهم الأخبار من الجزائر والعالم، في تجربة واحدة واضحة وسريعة." else if (lang == "fr") "Les nouvelles essentielles d’Algérie et du monde, réunies au même endroit." else "The essential stories from Algeria and around the world, in one clear place.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
         }
         item {
@@ -223,7 +232,7 @@ private fun HeroStoryCard(story: Story, lang: String, onClick: (Story) -> Unit) 
         shape = RoundedCornerShape(30.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
-        Box(Modifier.fillMaxWidth().height(276.dp)) {
+        Box(Modifier.fillMaxWidth().height(310.dp)) {
             if (story.imageUrl != null) {
                 AsyncImage(story.imageUrl, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             } else {
@@ -256,11 +265,11 @@ private fun StoryRow(story: Story, lang: String, onClick: (Story) -> Unit, onSav
     Surface(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).clickable { onClick(story) },
         color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(25.dp),
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.24f))
     ) {
         Row(
-            Modifier.padding(12.dp),
+            Modifier.padding(14.dp),
             horizontalArrangement = Arrangement.spacedBy(13.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -284,11 +293,11 @@ private fun StoryRow(story: Story, lang: String, onClick: (Story) -> Unit, onSav
                 AsyncImage(
                     model = story.imageUrl,
                     contentDescription = null,
-                    modifier = Modifier.size(104.dp, 96.dp).clip(RoundedCornerShape(16.dp)),
+                    modifier = Modifier.size(112.dp, 104.dp).clip(RoundedCornerShape(19.dp)),
                     contentScale = ContentScale.Crop
                 )
             } else {
-                Box(Modifier.size(104.dp, 96.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(112.dp, 104.dp).clip(RoundedCornerShape(19.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
                     Icon(Icons.AutoMirrored.Filled.Article, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
@@ -298,7 +307,7 @@ private fun StoryRow(story: Story, lang: String, onClick: (Story) -> Unit, onSav
 @Composable
 private fun CategoryTile(id: String, lang: String, modifier: Modifier, onClick: () -> Unit) {
     Surface(modifier = modifier.clip(RoundedCornerShape(19.dp)).clickable(onClick = onClick), color = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
-        Column(Modifier.padding(vertical = 17.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(vertical = 21.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(categoryIcon(id), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
             Text(NewsCategories.label(id, lang), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
