@@ -81,11 +81,11 @@ fun KefsiNewsRoot(viewModel: NewsViewModel) {
                 if (!route.startsWith("story/") && route != "search" && route != "sources") {
                     Surface(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)
-                            .shadow(18.dp, RoundedCornerShape(30.dp), clip = false)
-                            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f), RoundedCornerShape(30.dp)),
-                        shape = RoundedCornerShape(30.dp),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-                        tonalElevation = 5.dp
+                            .shadow(8.dp, RoundedCornerShape(28.dp), clip = false)
+                            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.32f), RoundedCornerShape(28.dp)),
+                        shape = RoundedCornerShape(28.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                        tonalElevation = 2.dp
                     ) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 7.dp),
                             horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
@@ -116,10 +116,10 @@ fun KefsiNewsRoot(viewModel: NewsViewModel) {
             }
         ) { padding ->
             NavHost(navController = nav, startDestination = "home", modifier = Modifier.padding(padding),
-                enterTransition = { fadeIn(tween(170)) + slideInHorizontally(tween(170)) { it / 24 } },
-                exitTransition = { fadeOut(tween(110)) },
-                popEnterTransition = { fadeIn(tween(150)) },
-                popExitTransition = { fadeOut(tween(100)) }) {
+                enterTransition = { fadeIn(tween(110)) },
+                exitTransition = { fadeOut(tween(90)) },
+                popEnterTransition = { fadeIn(tween(100)) },
+                popExitTransition = { fadeOut(tween(80)) }) {
                 composable("home") { HomeScreen(state, viewModel, onStory = { nav.navigate("story/${it.id}") }, onSearch = { nav.navigate("search") }, onCategory = { nav.navigate("category/$it") }, onSources = { nav.navigate("sources") }) }
                 composable("latest") { ArticleListScreen(title = if (isArabic) "آخر الأخبار" else "Latest news", stories = state.stories, onStory = { nav.navigate("story/${it.id}") }, onBack = null, viewModel = viewModel) }
                 composable("saved") { ArticleListScreen(title = if (isArabic) "المحفوظات" else "Saved stories", stories = saved, onStory = { nav.navigate("story/${it.id}") }, onBack = null, viewModel = viewModel, emptyMessage = if (isArabic) "لم تحفظ أي خبر بعد" else "No saved stories yet") }
@@ -147,7 +147,7 @@ private fun HomeScreen(state: NewsUiState, vm: NewsViewModel, onStory: (Story) -
     val lang = state.preferences.language
     val isAr = lang == "ar"
     LaunchedEffect(Unit) { if (state.stories.isEmpty()) vm.refresh() }
-    LazyColumn(contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -182,14 +182,14 @@ private fun HomeScreen(state: NewsUiState, vm: NewsViewModel, onStory: (Story) -
         if (state.stories.isEmpty()) {
             item { LoadingOrEmpty(isLoading = state.refreshing, onRefresh = vm::refresh, language = lang) }
         } else {
-            val top = state.stories.take(12)
+            val top = remember(state.stories) { state.stories.take(8) }
             item {
                 SectionHeading(if (isAr) "واجهة الأخبار" else if (lang == "fr") "À la une" else "Top stories", if (isAr) "مختارة من مصادر متعددة" else "Selected from trusted feeds")
                 HeroStoryCard(top.first(), lang, onStory)
             }
             if (top.size > 1) {
                 item { SectionHeading(if (isAr) "أحدث العناوين" else "Latest headlines", if (isAr) "تابع المستجدات أولاً بأول" else "The stories shaping the day") }
-                items(top.drop(1).take(7), key = { it.id }) { story -> StoryRow(story, lang, onStory, onSave = { vm.toggleSaved(story) }) }
+                items(top.drop(1), key = { it.id }, contentType = { "story" }) { story -> StoryRow(story, lang, onStory, onSave = { vm.toggleSaved(story) }) }
             }
             item {
                 SectionHeading(if (isAr) "استكشف الأقسام" else "Explore sections", if (isAr) "اختر المجال الذي يهمك" else "Follow what matters to you")
@@ -223,7 +223,7 @@ private fun HeroStoryCard(story: Story, lang: String, onClick: (Story) -> Unit) 
         shape = RoundedCornerShape(30.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
-        Box(Modifier.fillMaxWidth().height(310.dp)) {
+        Box(Modifier.fillMaxWidth().height(276.dp)) {
             if (story.imageUrl != null) {
                 AsyncImage(story.imageUrl, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             } else {
@@ -254,30 +254,47 @@ private fun HeroStoryCard(story: Story, lang: String, onClick: (Story) -> Unit) 
 @Composable
 private fun StoryRow(story: Story, lang: String, onClick: (Story) -> Unit, onSave: () -> Unit) {
     Surface(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(19.dp)).clickable { onClick(story) },
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).clickable { onClick(story) },
         color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(19.dp)
+        shape = RoundedCornerShape(22.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.24f))
     ) {
-        Row(Modifier.padding(11.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            Modifier.padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(13.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(story.sourceName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
-                    Text("· ${timeLabel(story.publishedAt, lang)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(story.sourceName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("· ${timeLabel(story.publishedAt, lang)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
                 Text(story.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Text(NewsCategories.label(story.category, lang), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Surface(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.09f), shape = RoundedCornerShape(50)) {
+                        Text(NewsCategories.label(story.category, lang), Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+                    }
+                    IconButton(onClick = onSave, modifier = Modifier.size(30.dp)) {
+                        Icon(Icons.Default.BookmarkBorder, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    }
+                }
             }
             if (story.imageUrl != null) {
-                AsyncImage(story.imageUrl, null, Modifier.size(104.dp, 92.dp).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.Crop)
+                AsyncImage(
+                    model = story.imageUrl,
+                    contentDescription = null,
+                    modifier = Modifier.size(104.dp, 96.dp).clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
             } else {
-                Box(Modifier.size(104.dp, 92.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(104.dp, 96.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
                     Icon(Icons.AutoMirrored.Filled.Article, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
     }
 }
-
 @Composable
 private fun CategoryTile(id: String, lang: String, modifier: Modifier, onClick: () -> Unit) {
     Surface(modifier = modifier.clip(RoundedCornerShape(19.dp)).clickable(onClick = onClick), color = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
@@ -300,7 +317,7 @@ private fun ArticleListScreen(title: String, stories: List<Story>, onStory: (Sto
         }
         if (stories.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(emptyMessage, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         else LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            items(stories, key = { it.id }) { StoryRow(it, lang.language, onStory) { viewModel.toggleSaved(it) } }
+            items(stories, key = { it.id }, contentType = { "story" }) { StoryRow(it, lang.language, onStory) { viewModel.toggleSaved(it) } }
         }
     }
 }
@@ -318,7 +335,7 @@ private fun SearchScreen(stories: List<Story>, vm: NewsViewModel, onStory: (Stor
         OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(17.dp), placeholder = { Text(if (prefs.language == "ar") "ابحث عن موضوع أو مصدر…" else "Search topics or sources…") }, leadingIcon = { Icon(Icons.Default.Search, null) }, trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Default.Close, null) } })
         Spacer(Modifier.height(12.dp))
         if (query.isBlank()) Text(if (prefs.language == "ar") "ابحث في العناوين والملخصات ومصادر الأخبار المحفوظة على جهازك." else "Search headlines, summaries and sources cached on this device.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        else LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) { items(filtered, key = { it.id }) { StoryRow(it, prefs.language, onStory) { vm.toggleSaved(it) } } }
+        else LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) { items(filtered, key = { it.id }, contentType = { "story" }) { StoryRow(it, prefs.language, onStory) { vm.toggleSaved(it) } } }
     }
 }
 
