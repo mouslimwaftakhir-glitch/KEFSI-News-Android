@@ -11,18 +11,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 // iOS 26-inspired visual language: soft system surfaces, layered glass and KEFSI emerald.
-private val Emerald = Color(0xFF16865B)
-private val LightBackground = Color(0xFFF4F5F7)
+private val Emerald = Color(0xFF087F56)
+private val LightBackground = Color(0xFFF5F7F6)
 private val LightSurface = Color(0xFFFFFFFF)
-private val LightSurfaceVariant = Color(0xFFE9ECEF)
-private val LightInk = Color(0xFF17191C)
-private val LightMuted = Color(0xFF747B84)
-private val DarkBackground = Color(0xFF1C1C1E)
-private val DarkSurface = Color(0xFF28282B)
-private val DarkSurfaceVariant = Color(0xFF38383C)
+private val LightSurfaceVariant = Color(0xFFEAF0ED)
+private val LightInk = Color(0xFF151B18)
+private val LightMuted = Color(0xFF68756E)
+private val DarkBackground = Color(0xFF101713)
+private val DarkSurface = Color(0xFF19221D)
+private val DarkSurfaceVariant = Color(0xFF24312A)
 private val DarkInk = Color(0xFFF5F5F7)
-private val DarkMuted = Color(0xFFB0B0B8)
-private val Mint = Color(0xFF78D6A7)
+private val DarkMuted = Color(0xFFADBDB3)
+private val Mint = Color(0xFF83DDB0)
 
 private val LightColors = lightColorScheme(
     primary = Emerald, onPrimary = Color.White,
@@ -30,7 +30,7 @@ private val LightColors = lightColorScheme(
     secondary = Color(0xFF47745C), onSecondary = Color.White,
     background = LightBackground, surface = LightSurface, surfaceVariant = LightSurfaceVariant,
     onBackground = LightInk, onSurface = LightInk, onSurfaceVariant = LightMuted,
-    outline = Color(0xFFD9DDE2), outlineVariant = Color(0xFFE8EAED)
+    outline = Color(0xFFD5E0D9), outlineVariant = Color(0xFFE4ECE7)
 )
 
 private val DarkColors = darkColorScheme(
@@ -39,7 +39,7 @@ private val DarkColors = darkColorScheme(
     secondary = Color(0xFFA8D7BA), onSecondary = Color(0xFF183B29),
     background = DarkBackground, surface = DarkSurface, surfaceVariant = DarkSurfaceVariant,
     onBackground = DarkInk, onSurface = DarkInk, onSurfaceVariant = DarkMuted,
-    outline = Color(0xFF505056), outlineVariant = Color(0xFF3B3B40)
+    outline = Color(0xFF405449), outlineVariant = Color(0xFF2C3A32)
 )
 
 private val KefsiTypography = Typography(
