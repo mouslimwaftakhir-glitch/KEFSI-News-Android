@@ -2,6 +2,8 @@ package com.kefsi.news
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
@@ -20,8 +22,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             val vm: NewsViewModel = viewModel(factory = NewsViewModelFactory(app.newsRepository, app.preferencesRepository))
             val prefs by vm.preferences.collectAsState()
-            KefsiNewsTheme(darkTheme = prefs.darkTheme) {
-                KefsiNewsRoot(viewModel = vm)
+            Crossfade(targetState = prefs.darkTheme, animationSpec = tween(durationMillis = 180), label = "theme-transition") { dark ->
+                KefsiNewsTheme(darkTheme = dark) {
+                    KefsiNewsRoot(viewModel = vm)
+                }
             }
         }
     }

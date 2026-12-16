@@ -9,6 +9,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -75,7 +77,7 @@ fun KefsiNewsRoot(viewModel: NewsViewModel) {
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
                 if (!route.startsWith("story/") && route != "search" && route != "sources") {
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 8.dp) {
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
                         destinations.forEach { dest ->
                             NavigationBarItem(selected = route == dest.route, onClick = { nav.navigate(dest.route) { launchSingleTop = true; popUpTo("home") { saveState = true }; restoreState = true } },
                                 icon = { Icon(dest.icon, null) }, label = { Text(dest.label, style = MaterialTheme.typography.labelSmall) })
@@ -85,10 +87,10 @@ fun KefsiNewsRoot(viewModel: NewsViewModel) {
             }
         ) { padding ->
             NavHost(navController = nav, startDestination = "home", modifier = Modifier.padding(padding),
-                enterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 18 } },
-                exitTransition = { fadeOut(tween(140)) },
-                popEnterTransition = { fadeIn(tween(180)) },
-                popExitTransition = { fadeOut(tween(120)) }) {
+                enterTransition = { fadeIn(tween(170)) + slideInHorizontally(tween(170)) { it / 24 } },
+                exitTransition = { fadeOut(tween(110)) },
+                popEnterTransition = { fadeIn(tween(150)) },
+                popExitTransition = { fadeOut(tween(100)) }) {
                 composable("home") { HomeScreen(state, viewModel, onStory = { nav.navigate("story/${it.id}") }, onSearch = { nav.navigate("search") }, onCategory = { nav.navigate("category/$it") }, onSources = { nav.navigate("sources") }) }
                 composable("latest") { ArticleListScreen(title = if (isArabic) "آخر الأخبار" else "Latest news", stories = state.stories, onStory = { nav.navigate("story/${it.id}") }, onBack = null, viewModel = viewModel) }
                 composable("saved") { ArticleListScreen(title = if (isArabic) "المحفوظات" else "Saved stories", stories = saved, onStory = { nav.navigate("story/${it.id}") }, onBack = null, viewModel = viewModel, emptyMessage = if (isArabic) "لم تحفظ أي خبر بعد" else "No saved stories yet") }
@@ -180,7 +182,7 @@ private fun HomeScreen(state: NewsUiState, vm: NewsViewModel, onStory: (Story) -
 
 @Composable
 private fun SectionHeading(title: String, subtitle: String) {
-    Column(Modifier.padding(bottom = 9.dp)) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -188,18 +190,39 @@ private fun SectionHeading(title: String, subtitle: String) {
 
 @Composable
 private fun HeroStoryCard(story: Story, lang: String, onClick: (Story) -> Unit) {
-    Card(onClick = { onClick(story) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+    Card(
+        onClick = { onClick(story) },
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(26.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
         Column {
-            if (story.imageUrl != null) AsyncImage(story.imageUrl, contentDescription = null, modifier = Modifier.fillMaxWidth().height(215.dp), contentScale = ContentScale.Crop)
-            else Box(Modifier.fillMaxWidth().height(170.dp).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) { Icon(Icons.Default.Article, null, modifier = Modifier.size(54.dp), tint = MaterialTheme.colorScheme.primary) }
-            Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(50)) { Text(NewsCategories.label(story.category, lang), Modifier.padding(horizontal = 11.dp, vertical = 5.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold) }
-                    Text(story.sourceName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            Box(Modifier.fillMaxWidth().height(224.dp)) {
+                if (story.imageUrl != null) {
+                    AsyncImage(story.imageUrl, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                } else {
+                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                        Icon(Icons.AutoMirrored.Filled.Article, null, modifier = Modifier.size(58.dp), tint = MaterialTheme.colorScheme.primary)
+                    }
+                }
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB8000000)))))
+                Surface(
+                    modifier = Modifier.align(Alignment.BottomStart).padding(15.dp),
+                    color = Color(0xD91A7650),
+                    shape = RoundedCornerShape(50)
+                ) {
+                    Text(NewsCategories.label(story.category, lang), Modifier.padding(horizontal = 12.dp, vertical = 6.dp), color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                }
+            }
+            Column(Modifier.padding(horizontal = 17.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                    Text(story.sourceName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+                    Text("· ${timeLabel(story.publishedAt, lang)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(story.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Text(story.summary.ifBlank { story.sourceName }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(timeLabel(story.publishedAt, lang), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                if (story.summary.isNotBlank()) Text(story.summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -207,25 +230,35 @@ private fun HeroStoryCard(story: Story, lang: String, onClick: (Story) -> Unit) 
 
 @Composable
 private fun StoryRow(story: Story, lang: String, onClick: (Story) -> Unit, onSave: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { onClick(story) }.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(story.sourceName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
-                Text("· ${timeLabel(story.publishedAt, lang)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Surface(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(19.dp)).clickable { onClick(story) },
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(19.dp)
+    ) {
+        Row(Modifier.padding(11.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(story.sourceName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+                    Text("· ${timeLabel(story.publishedAt, lang)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(story.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(NewsCategories.label(story.category, lang), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(story.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            Text(NewsCategories.label(story.category, lang), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (story.imageUrl != null) {
+                AsyncImage(story.imageUrl, null, Modifier.size(104.dp, 92.dp).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.Crop)
+            } else {
+                Box(Modifier.size(104.dp, 92.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+                    Icon(Icons.AutoMirrored.Filled.Article, null, tint = MaterialTheme.colorScheme.primary)
+                }
+            }
         }
-        if (story.imageUrl != null) AsyncImage(story.imageUrl, null, Modifier.size(104.dp, 92.dp).clip(RoundedCornerShape(15.dp)), contentScale = ContentScale.Crop)
-        else Box(Modifier.size(104.dp, 92.dp).clip(RoundedCornerShape(15.dp)).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) { Icon(Icons.Default.Article, null, tint = MaterialTheme.colorScheme.primary) }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .55f))
 }
 
 @Composable
 private fun CategoryTile(id: String, lang: String, modifier: Modifier, onClick: () -> Unit) {
-    Surface(modifier = modifier.clip(RoundedCornerShape(17.dp)).clickable(onClick = onClick), color = MaterialTheme.colorScheme.surface, tonalElevation = 1.dp) {
-        Column(Modifier.padding(vertical = 15.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Surface(modifier = modifier.clip(RoundedCornerShape(19.dp)).clickable(onClick = onClick), color = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
+        Column(Modifier.padding(vertical = 17.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(categoryIcon(id), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
             Text(NewsCategories.label(id, lang), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
