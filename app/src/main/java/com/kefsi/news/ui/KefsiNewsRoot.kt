@@ -32,6 +32,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.border
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -77,10 +79,37 @@ fun KefsiNewsRoot(viewModel: NewsViewModel) {
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
                 if (!route.startsWith("story/") && route != "search" && route != "sources") {
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
-                        destinations.forEach { dest ->
-                            NavigationBarItem(selected = route == dest.route, onClick = { nav.navigate(dest.route) { launchSingleTop = true; popUpTo("home") { saveState = true }; restoreState = true } },
-                                icon = { Icon(dest.icon, null) }, label = { Text(dest.label, style = MaterialTheme.typography.labelSmall) })
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)
+                            .shadow(18.dp, RoundedCornerShape(30.dp), clip = false)
+                            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f), RoundedCornerShape(30.dp)),
+                        shape = RoundedCornerShape(30.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                        tonalElevation = 5.dp
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 7.dp),
+                            horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                            destinations.forEach { dest ->
+                                val selected = route == dest.route
+                                Column(
+                                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(23.dp))
+                                        .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.13f) else Color.Transparent)
+                                        .clickable {
+                                            nav.navigate(dest.route) {
+                                                launchSingleTop = true
+                                                popUpTo("home") { saveState = true }
+                                                restoreState = true
+                                            }
+                                        }.padding(vertical = 8.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Icon(dest.icon, null, tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(21.dp))
+                                    Text(dest.label, style = MaterialTheme.typography.labelSmall,
+                                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                                }
+                            }
                         }
                     }
                 }
@@ -190,39 +219,33 @@ private fun SectionHeading(title: String, subtitle: String) {
 
 @Composable
 private fun HeroStoryCard(story: Story, lang: String, onClick: (Story) -> Unit) {
-    Card(
-        onClick = { onClick(story) },
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
+    Card(onClick = { onClick(story) }, modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(30.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        Column {
-            Box(Modifier.fillMaxWidth().height(224.dp)) {
-                if (story.imageUrl != null) {
-                    AsyncImage(story.imageUrl, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                } else {
-                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                        Icon(Icons.AutoMirrored.Filled.Article, null, modifier = Modifier.size(58.dp), tint = MaterialTheme.colorScheme.primary)
-                    }
-                }
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB8000000)))))
-                Surface(
-                    modifier = Modifier.align(Alignment.BottomStart).padding(15.dp),
-                    color = Color(0xD91A7650),
-                    shape = RoundedCornerShape(50)
-                ) {
-                    Text(NewsCategories.label(story.category, lang), Modifier.padding(horizontal = 12.dp, vertical = 6.dp), color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)) {
+        Box(Modifier.fillMaxWidth().height(310.dp)) {
+            if (story.imageUrl != null) {
+                AsyncImage(story.imageUrl, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            } else {
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
+                    Icon(Icons.AutoMirrored.Filled.Article, null, modifier = Modifier.size(62.dp), tint = MaterialTheme.colorScheme.primary)
                 }
             }
-            Column(Modifier.padding(horizontal = 17.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Box(Modifier.size(7.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
-                    Text(story.sourceName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1)
-                    Text("· ${timeLabel(story.publishedAt, lang)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Text(story.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                if (story.summary.isNotBlank()) Text(story.summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xD9000000)), startY = 90f)))
+            Surface(modifier = Modifier.align(Alignment.TopStart).padding(16.dp),
+                color = Color.White.copy(alpha = 0.9f), contentColor = Color(0xFF176B4A),
+                shape = RoundedCornerShape(50), shadowElevation = 5.dp) {
+                Text(NewsCategories.label(story.category, lang), Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                    style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            }
+            Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 19.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("${story.sourceName}  ·  ${timeLabel(story.publishedAt, lang)}",
+                    color = Color.White.copy(alpha = 0.88f), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text(story.title, color = Color.White, style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                if (story.summary.isNotBlank()) Text(story.summary, color = Color.White.copy(alpha = 0.86f),
+                    style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
